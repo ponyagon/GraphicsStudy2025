@@ -1,0 +1,14 @@
+# Visual Studio の一時ファイル・キャッシュなどを無視
+.vs/
+
+# ビルド成果物を無視
+[Bb]in/
+[Oo]bj/
+
+# ユーザー固有の設定ファイルを無視
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+
