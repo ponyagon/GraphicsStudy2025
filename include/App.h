@@ -15,13 +15,14 @@
 #include <wrl/client.h>
 #include <d3dcompiler.h>
 #include <DirectXMath.h>
+#include "Mesh.h"
 
 //-----------------------------------------------------------------------------
 // Linker
 //-----------------------------------------------------------------------------
 #pragma comment( lib, "d3d12.lib" )
 #pragma comment( lib, "dxgi.lib" )
-#pragma comment( lib, "dxguid.lib" )    // ★追加.
+#pragma comment( lib, "dxguid.lib" )
 #pragma comment( lib, "d3dcompiler.lib" )
 
 //-----------------------------------------------------------------------------
@@ -56,7 +57,7 @@ struct ConstantBufferView
 ///////////////////////////////////////////////////////////////////////////////
 // Texture strucutre
 ///////////////////////////////////////////////////////////////////////////////
-struct Texture  // ★追加.
+struct Texture
 {
     ComPtr<ID3D12Resource>          pResource;      // リソースです.
     D3D12_CPU_DESCRIPTOR_HANDLE     HandleCPU;      // CPUディスクリプタハンドルです.
@@ -102,11 +103,13 @@ private:
     ComPtr<ID3D12CommandQueue>             m_pQueue;                       // コマンドキューです.
     ComPtr<IDXGISwapChain3>                m_pSwapChain;                   // スワップチェインです.
     ComPtr<ID3D12Resource>                 m_pColorBuffer[FrameCount];     // カラーバッファです.
+    ComPtr<ID3D12Resource>                 m_pDepthBuffer;                 // 深度ステンシルバッファです.
     ComPtr<ID3D12CommandAllocator>         m_pCmdAllocator[FrameCount];    // コマンドアロケータです.
     ComPtr<ID3D12GraphicsCommandList>      m_pCmdList;                     // コマンドリストです.
     ComPtr<ID3D12DescriptorHeap>           m_pHeapRTV;                     // ディスクリプタヒープです(レンダーターゲットビュー).
     ComPtr<ID3D12Fence>                    m_pFence;                       // フェンスです.
-    ComPtr<ID3D12DescriptorHeap>           m_pHeapCBV_SRV_UAV;             // ★変更:ディスクリプタヒープです(定数バッファビュー・シェーダリソースビュー・アンオーダードアクセスビュー)
+    ComPtr<ID3D12DescriptorHeap>           m_pHeapDSV;                     // ディスクリプタヒープです(深度ステンシルビュー)
+    ComPtr<ID3D12DescriptorHeap>           m_pHeapCBV;                     // ディスクリプタヒープです(定数バッファビュー・シェーダリソースビュー・アンオーダードアクセスビュー)
     ComPtr<ID3D12Resource>                 m_pVB;                          // 頂点バッファです.
     ComPtr<ID3D12Resource>                 m_pIB;                          // インデックスバッファです.
     ComPtr<ID3D12Resource>                 m_pCB[FrameCount * 2];          // 定数バッファです.
@@ -117,13 +120,16 @@ private:
     uint64_t                        m_FenceCounter[FrameCount];     // フェンスカウンターです.
     uint32_t                        m_FrameIndex;                   // フレーム番号です.
     D3D12_CPU_DESCRIPTOR_HANDLE     m_HandleRTV[FrameCount];        // CPUディスクリプタ(レンダーターゲットビュー)です.
+    D3D12_CPU_DESCRIPTOR_HANDLE     m_HandleDSV;                    // CPUディスクリプタ(深度ステンシルビュー)です.
     D3D12_VERTEX_BUFFER_VIEW        m_VBV;                          // 頂点バッファビューです.
     D3D12_INDEX_BUFFER_VIEW         m_IBV;                          // インデックスバッファビューです.
     D3D12_VIEWPORT                  m_Viewport;                     // ビューポートです.
     D3D12_RECT                      m_Scissor;                      // シザー矩形です.
     ConstantBufferView<Transform>   m_CBV[FrameCount * 2];          // 定数バッファビューです.
     float                           m_RotateAngle;                  // 回転角です.
-    Texture                         m_Texture;                      // ★追加：テクスチャです.
+    Texture                         m_Texture;                      // テクスチャです.
+    std::vector<Mesh>               m_Meshes;                       // ★追加：メッシュです.
+    std::vector<Material>           m_Materials;                    // ★追加：マテリアルです.
 
     //=========================================================================
     // private methods.
@@ -132,10 +138,10 @@ private:
     void TermApp();
     bool InitWnd();
     void TermWnd();
+    void MainLoop();
     bool InitD3D();
     void TermD3D();
     void Render();
-    void MainLoop();
     void WaitGpu();
     void Present(uint32_t interval);
     bool OnInit();

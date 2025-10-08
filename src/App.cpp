@@ -8,10 +8,9 @@
 // Includes
 //-----------------------------------------------------------------------------
 #include <App.h>
-#include "ResourceUploadBatch.h"    // ★追加
-#include "DDSTextureLoader.h"       // ★追加
-#include "VertexTypes.h"            // ★追加
-#include "FileUtil.h"               // ★追加
+#include "ResourceUploadBatch.h"
+#include "DDSTextureLoader.h"
+#include "FileUtil.h"
 #include <cassert>
 
 
@@ -20,7 +19,7 @@ namespace /* anonymous */ {
     //-----------------------------------------------------------------------------
     // Constant Values.
     //-----------------------------------------------------------------------------
-    const auto ClassName = TEXT("SampleWindowClass");    //!< ウィンドウクラス名です.
+    const auto ClassName = TEXT("SampleWindowClass");    // ウィンドウクラス名です.
 
 } // namespace /* anonymous */
 
@@ -202,31 +201,21 @@ void App::TermWnd()
 //-----------------------------------------------------------------------------
 bool App::InitD3D()
 {
-    OutputDebugStringA("InitD3D() 開始\n");
-    
 #if defined(DEBUG) || defined(_DEBUG)
     {
-        ComPtr<ID3D12Debug> debug;
-        auto hr = D3D12GetDebugInterface(IID_PPV_ARGS(debug.GetAddressOf()));
-
-        // デバッグレイヤーを有効化.
+        ComPtr<ID3D12Debug> pDebug;
+        auto hr = D3D12GetDebugInterface(IID_PPV_ARGS(pDebug.GetAddressOf()));
         if (SUCCEEDED(hr))
         {
-            debug->EnableDebugLayer();
+            pDebug->EnableDebugLayer();
         }
     }
 #endif
 
 // デバイスの生成.
-auto hr = D3D12CreateDevice(
-    nullptr,
-    D3D_FEATURE_LEVEL_11_0,
-    IID_PPV_ARGS(m_pDevice.GetAddressOf()));
+auto hr = D3D12CreateDevice(nullptr, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&m_pDevice));
 if (FAILED(hr))
 {
-    char buffer[256];
-    sprintf_s(buffer, "D3D12デバイス生成失敗: HRESULT = 0x%08X\n", hr);
-    OutputDebugStringA(buffer);
     return false;
 }
 
@@ -238,12 +227,9 @@ if (FAILED(hr))
     desc.Flags = D3D12_COMMAND_QUEUE_FLAG_NONE;
     desc.NodeMask = 0;
 
-    hr = m_pDevice->CreateCommandQueue(&desc, IID_PPV_ARGS(m_pQueue.GetAddressOf()));
+    hr = m_pDevice->CreateCommandQueue(&desc, IID_PPV_ARGS(&m_pQueue));
     if (FAILED(hr))
     {
-        char buffer[256];
-        sprintf_s(buffer, "コマンドキュー生成失敗: HRESULT = 0x%08X\n", hr);
-        OutputDebugStringA(buffer);
         return false;
     }
 }
@@ -251,13 +237,10 @@ if (FAILED(hr))
 // スワップチェインの生成.
 {
     // DXGIファクトリーの生成.
-    ComPtr<IDXGIFactory4> pFactory = nullptr;
+    ComPtr<IDXGIFactory4> pFactory;
     hr = CreateDXGIFactory1(IID_PPV_ARGS(pFactory.GetAddressOf()));
     if (FAILED(hr))
     {
-        char buffer[256];
-        sprintf_s(buffer, "DXGIファクトリー生成失敗: HRESULT = 0x%08X\n", hr);
-        OutputDebugStringA(buffer);
         return false;
     }
 
@@ -284,9 +267,6 @@ if (FAILED(hr))
     hr = pFactory->CreateSwapChain(m_pQueue.Get(), &desc, pSwapChain.GetAddressOf());
     if (FAILED(hr))
     {
-        char buffer[256];
-        sprintf_s(buffer, "スワップチェイン生成失敗: HRESULT = 0x%08X\n", hr);
-        OutputDebugStringA(buffer);
         return false;
     }
 
@@ -294,9 +274,6 @@ if (FAILED(hr))
     hr = pSwapChain.As(&m_pSwapChain);
     if (FAILED(hr))
     {
-        char buffer[256];
-        sprintf_s(buffer, "スワップチェイン3取得失敗: HRESULT = 0x%08X\n", hr);
-        OutputDebugStringA(buffer);
         return false;
     }
 
@@ -312,14 +289,9 @@ if (FAILED(hr))
 {
     for (auto i = 0u; i < FrameCount; ++i)
     {
-        hr = m_pDevice->CreateCommandAllocator(
-            D3D12_COMMAND_LIST_TYPE_DIRECT,
-            IID_PPV_ARGS(m_pCmdAllocator[i].GetAddressOf()));
+        hr = m_pDevice->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(m_pCmdAllocator[i].GetAddressOf()));
         if (FAILED(hr))
         {
-            char buffer[256];
-            sprintf_s(buffer, "コマンドアロケータ生成失敗: フレーム %d, HRESULT = 0x%08X\n", i, hr);
-            OutputDebugStringA(buffer);
             return false;
         }
     }
@@ -332,7 +304,7 @@ if (FAILED(hr))
         D3D12_COMMAND_LIST_TYPE_DIRECT,
         m_pCmdAllocator[m_FrameIndex].Get(),
         nullptr,
-        IID_PPV_ARGS(m_pCmdList.GetAddressOf()));
+        IID_PPV_ARGS(&m_pCmdList));
     if (FAILED(hr))
     {
         return false;
@@ -352,24 +324,17 @@ if (FAILED(hr))
     hr = m_pDevice->CreateDescriptorHeap(&desc, IID_PPV_ARGS(m_pHeapRTV.GetAddressOf()));
     if (FAILED(hr))
     {
-        char buffer[256];
-        sprintf_s(buffer, "RTVディスクリプタヒープ生成失敗: HRESULT = 0x%08X\n", hr);
-        OutputDebugStringA(buffer);
         return false;
     }
 
     auto handle = m_pHeapRTV->GetCPUDescriptorHandleForHeapStart();
-    auto incrementSize = m_pDevice
-        ->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+    auto incrementSize = m_pDevice->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 
     for (auto i = 0u; i < FrameCount; ++i)
     {
         hr = m_pSwapChain->GetBuffer(i, IID_PPV_ARGS(m_pColorBuffer[i].GetAddressOf()));
         if (FAILED(hr))
         {
-            char buffer[256];
-            sprintf_s(buffer, "バックバッファ取得失敗: フレーム %d, HRESULT = 0x%08X\n", i, hr);
-            OutputDebugStringA(buffer);
             return false;
         }
 
@@ -387,6 +352,72 @@ if (FAILED(hr))
     }
 }
 
+// 深度ステンシルバッファの生成
+{
+    D3D12_HEAP_PROPERTIES prop = {};
+    prop.Type = D3D12_HEAP_TYPE_DEFAULT;
+    prop.CPUPageProperty = D3D12_CPU_PAGE_PROPERTY_UNKNOWN;
+    prop.MemoryPoolPreference = D3D12_MEMORY_POOL_UNKNOWN;
+    prop.CreationNodeMask = 1;
+    prop.VisibleNodeMask = 1;
+
+    D3D12_RESOURCE_DESC resDesc = {};
+    resDesc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+    resDesc.Alignment = 0;
+    resDesc.Width = m_Width;
+    resDesc.Height = m_Height;
+    resDesc.DepthOrArraySize = 1;
+    resDesc.MipLevels = 1;
+    resDesc.Format = DXGI_FORMAT_D32_FLOAT;
+    resDesc.SampleDesc.Count = 1;
+    resDesc.SampleDesc.Quality = 0;
+    resDesc.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN;
+    resDesc.Flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
+
+    D3D12_CLEAR_VALUE clearValue;
+    clearValue.Format = DXGI_FORMAT_D32_FLOAT;
+    clearValue.DepthStencil.Depth = 1.0;
+    clearValue.DepthStencil.Stencil = 0;
+
+    hr = m_pDevice->CreateCommittedResource(
+        &prop,
+        D3D12_HEAP_FLAG_NONE,
+        &resDesc,
+        D3D12_RESOURCE_STATE_DEPTH_WRITE,
+        &clearValue,
+        IID_PPV_ARGS(m_pDepthBuffer.GetAddressOf()));
+    if (FAILED(hr))
+    {
+        return false;
+    }
+
+    // ディスクリプタヒープの設定.
+    D3D12_DESCRIPTOR_HEAP_DESC heapDesc = {};
+    heapDesc.NumDescriptors = 1;
+    heapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
+    heapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
+    heapDesc.NodeMask = 0;
+
+    hr = m_pDevice->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(m_pHeapDSV.GetAddressOf()));
+    if (FAILED(hr))
+    {
+        return false;
+    }
+
+    auto handle = m_pHeapDSV->GetCPUDescriptorHandleForHeapStart();
+    auto incrementSize = m_pDevice->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
+
+    D3D12_DEPTH_STENCIL_VIEW_DESC viewDesc = {};
+    viewDesc.Format = DXGI_FORMAT_D32_FLOAT;
+    viewDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;
+    viewDesc.Texture2D.MipSlice = 0;
+    viewDesc.Flags = D3D12_DSV_FLAG_NONE;
+
+    m_pDevice->CreateDepthStencilView(m_pDepthBuffer.Get(), &viewDesc, handle);
+
+    m_HandleDSV = handle;
+}
+
 // フェンスの生成.
 {
     // フェンスカウンターをリセット.
@@ -396,15 +427,9 @@ if (FAILED(hr))
     }
 
     // フェンスの生成.
-    hr = m_pDevice->CreateFence(
-        m_FenceCounter[m_FrameIndex],
-        D3D12_FENCE_FLAG_NONE,
-        IID_PPV_ARGS(m_pFence.GetAddressOf()));
+    hr = m_pDevice->CreateFence(m_FenceCounter[m_FrameIndex], D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(m_pFence.GetAddressOf()));
     if (FAILED(hr))
     {
-        char buffer[256];
-        sprintf_s(buffer, "フェンス生成失敗: HRESULT = 0x%08X\n", hr);
-        OutputDebugStringA(buffer);
         return false;
     }
 
@@ -418,10 +443,6 @@ if (FAILED(hr))
     }
 }
 
-// コマンドリストを閉じる.
-m_pCmdList->Close();
-
-OutputDebugStringA("InitD3D() 完了\n");
 return true;
 }
 
@@ -450,6 +471,10 @@ void App::TermD3D()
         m_pColorBuffer[i].Reset();
     }
 
+    // 深度ステンシルビューの破棄.
+    m_pHeapDSV.Reset();
+    m_pDepthBuffer.Reset();
+
     // コマンドリストの破棄.
     m_pCmdList.Reset();
 
@@ -474,18 +499,27 @@ void App::TermD3D()
 //-----------------------------------------------------------------------------
 bool App::OnInit()
 {
-    OutputDebugStringA("OnInit() 開始\n");
+    // メッシュをロード.
+    {
+        std::wstring path;
+        if (!SearchFilePath(L"res/teapot/teapot.obj", path))
+        {
+            return false;
+        }
+
+        if (!LoadMesh(path.c_str(), m_Meshes, m_Materials))
+        {
+            return false;
+        }
+
+        // このサンプルでは，メッシュが1つのみとします.
+        assert(m_Meshes.size() == 1);
+    }
 
     // 頂点バッファの生成.
     {
-        OutputDebugStringA("頂点バッファ生成中...\n");
-        // 頂点データ.
-        DirectX::VertexPositionTexture vertices[] = {
-            DirectX::VertexPositionTexture(DirectX::XMFLOAT3(-1.0f,  1.0f, 0.0f), DirectX::XMFLOAT2(0.0f, 0.0f)),
-            DirectX::VertexPositionTexture(DirectX::XMFLOAT3(1.0f,  1.0f, 0.0f), DirectX::XMFLOAT2(1.0f, 0.0f)),
-            DirectX::VertexPositionTexture(DirectX::XMFLOAT3(1.0f, -1.0f, 0.0f), DirectX::XMFLOAT2(1.0f, 1.0f)),
-            DirectX::VertexPositionTexture(DirectX::XMFLOAT3(-1.0f, -1.0f, 0.0f), DirectX::XMFLOAT2(0.0f, 1.0f))
-        };
+        auto size = sizeof(MeshVertex) * m_Meshes[0].Vertices.size();
+        auto vertices = m_Meshes[0].Vertices.data();
 
         // ヒーププロパティ.
         D3D12_HEAP_PROPERTIES prop = {};
@@ -499,7 +533,7 @@ bool App::OnInit()
         D3D12_RESOURCE_DESC desc = {};
         desc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
         desc.Alignment = 0;
-        desc.Width = sizeof(vertices);
+        desc.Width = size;
         desc.Height = 1;
         desc.DepthOrArraySize = 1;
         desc.MipLevels = 1;
@@ -519,9 +553,6 @@ bool App::OnInit()
             IID_PPV_ARGS(m_pVB.GetAddressOf()));
         if (FAILED(hr))
         {
-            char buffer[256];
-            sprintf_s(buffer, "頂点バッファ生成失敗: HRESULT = 0x%08X\n", hr);
-            OutputDebugStringA(buffer);
             return false;
         }
 
@@ -530,30 +561,25 @@ bool App::OnInit()
         hr = m_pVB->Map(0, nullptr, &ptr);
         if (FAILED(hr))
         {
-            char buffer[256];
-            sprintf_s(buffer, "頂点バッファマッピング失敗: HRESULT = 0x%08X\n", hr);
-            OutputDebugStringA(buffer);
             return false;
         }
 
         // 頂点データをマッピング先に設定.
-        memcpy(ptr, vertices, sizeof(vertices));
+        memcpy(ptr, vertices, size);
 
         // マッピング解除.
         m_pVB->Unmap(0, nullptr);
 
         // 頂点バッファビューの設定.
         m_VBV.BufferLocation = m_pVB->GetGPUVirtualAddress();
-        m_VBV.SizeInBytes = static_cast<UINT>(sizeof(vertices));
-        m_VBV.StrideInBytes = static_cast<UINT>(sizeof(DirectX::VertexPositionTexture));
-        
-        OutputDebugStringA("頂点バッファ生成完了\n");
+        m_VBV.SizeInBytes = static_cast<UINT>(size);
+        m_VBV.StrideInBytes = static_cast<UINT>(sizeof(MeshVertex));
     }
 
     // インデックスバッファの生成.
     {
-        OutputDebugStringA("インデックスバッファ生成中...\n");
-        uint32_t indices[] = { 0, 1, 2, 0, 2, 3 };
+        auto size = sizeof(uint32_t) * m_Meshes[0].Indices.size();
+        auto indices = m_Meshes[0].Indices.data();
 
         // ヒーププロパティ.
         D3D12_HEAP_PROPERTIES prop = {};
@@ -567,7 +593,7 @@ bool App::OnInit()
         D3D12_RESOURCE_DESC desc = {};
         desc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
         desc.Alignment = 0;
-        desc.Width = sizeof(indices);
+        desc.Width = size;
         desc.Height = 1;
         desc.DepthOrArraySize = 1;
         desc.MipLevels = 1;
@@ -587,9 +613,6 @@ bool App::OnInit()
             IID_PPV_ARGS(m_pIB.GetAddressOf()));
         if (FAILED(hr))
         {
-            char buffer[256];
-            sprintf_s(buffer, "インデックスバッファ生成失敗: HRESULT = 0x%08X\n", hr);
-            OutputDebugStringA(buffer);
             return false;
         }
 
@@ -598,14 +621,11 @@ bool App::OnInit()
         hr = m_pIB->Map(0, nullptr, &ptr);
         if (FAILED(hr))
         {
-            char buffer[256];
-            sprintf_s(buffer, "インデックスバッファマッピング失敗: HRESULT = 0x%08X\n", hr);
-            OutputDebugStringA(buffer);
             return false;
         }
 
         // インデックスデータをマッピング先に設定.
-        memcpy(ptr, indices, sizeof(indices));
+        memcpy(ptr, indices, size);
 
         // マッピング解除.
         m_pIB->Unmap(0, nullptr);
@@ -613,37 +633,26 @@ bool App::OnInit()
         // インデックスバッファビューの設定.
         m_IBV.BufferLocation = m_pIB->GetGPUVirtualAddress();
         m_IBV.Format = DXGI_FORMAT_R32_UINT;
-        m_IBV.SizeInBytes = sizeof(indices);
-        
-        OutputDebugStringA("インデックスバッファ生成完了\n");
+        m_IBV.SizeInBytes = static_cast<UINT>(size);
     }
 
-    // CBV／SRV／UAV用ディスクリプタヒープの生成.
+    // 定数バッファ用ディスクリプタヒープの生成.
     {
-        OutputDebugStringA("ディスクリプタヒープ生成中...\n");
         D3D12_DESCRIPTOR_HEAP_DESC desc = {};
         desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
-        desc.NumDescriptors = 2 * FrameCount;
+        desc.NumDescriptors = 3;
         desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
         desc.NodeMask = 0;
 
-        auto hr = m_pDevice->CreateDescriptorHeap(
-            &desc,
-            IID_PPV_ARGS(m_pHeapCBV_SRV_UAV.GetAddressOf()));
+        auto hr = m_pDevice->CreateDescriptorHeap(&desc, IID_PPV_ARGS(m_pHeapCBV.GetAddressOf()));
         if (FAILED(hr))
         {
-            char buffer[256];
-            sprintf_s(buffer, "ディスクリプタヒープ生成失敗: HRESULT = 0x%08X\n", hr);
-            OutputDebugStringA(buffer);
             return false;
         }
-        
-        OutputDebugStringA("ディスクリプタヒープ生成完了\n");
     }
 
     // 定数バッファの生成.
     {
-        OutputDebugStringA("定数バッファ生成中...\n");
         // ヒーププロパティ.
         D3D12_HEAP_PROPERTIES prop = {};
         prop.Type = D3D12_HEAP_TYPE_UPLOAD;
@@ -666,8 +675,7 @@ bool App::OnInit()
         desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
         desc.Flags = D3D12_RESOURCE_FLAG_NONE;
 
-        auto incrementSize = m_pDevice
-            ->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+        auto incrementSize = m_pDevice->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 
         for (auto i = 0; i < FrameCount; ++i)
         {
@@ -681,15 +689,12 @@ bool App::OnInit()
                 IID_PPV_ARGS(m_pCB[i].GetAddressOf()));
             if (FAILED(hr))
             {
-                char buffer[256];
-                sprintf_s(buffer, "定数バッファ生成失敗: フレーム %d, HRESULT = 0x%08X\n", i, hr);
-                OutputDebugStringA(buffer);
                 return false;
             }
 
             auto address = m_pCB[i]->GetGPUVirtualAddress();
-            auto handleCPU = m_pHeapCBV_SRV_UAV->GetCPUDescriptorHandleForHeapStart();
-            auto handleGPU = m_pHeapCBV_SRV_UAV->GetGPUDescriptorHandleForHeapStart();
+            auto handleCPU = m_pHeapCBV->GetCPUDescriptorHandleForHeapStart();
+            auto handleGPU = m_pHeapCBV->GetGPUDescriptorHandleForHeapStart();
 
             handleCPU.ptr += incrementSize * i;
             handleGPU.ptr += incrementSize * i;
@@ -707,13 +712,10 @@ bool App::OnInit()
             hr = m_pCB[i]->Map(0, nullptr, reinterpret_cast<void**>(&m_CBV[i].pBuffer));
             if (FAILED(hr))
             {
-                char buffer[256];
-                sprintf_s(buffer, "定数バッファマッピング失敗: フレーム %d, HRESULT = 0x%08X\n", i, hr);
-                OutputDebugStringA(buffer);
                 return false;
             }
 
-            auto eyePos = DirectX::XMVectorSet(0.0f, 0.0f, 5.0f, 0.0f);
+            auto eyePos = DirectX::XMVectorSet(0.0f, 1.0f, 2.0f, 0.0f);
             auto targetPos = DirectX::XMVectorZero();
             auto upward = DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
 
@@ -725,13 +727,10 @@ bool App::OnInit()
             m_CBV[i].pBuffer->View = DirectX::XMMatrixLookAtRH(eyePos, targetPos, upward);
             m_CBV[i].pBuffer->Proj = DirectX::XMMatrixPerspectiveFovRH(fovY, aspect, 1.0f, 1000.0f);
         }
-        
-        OutputDebugStringA("定数バッファ生成完了\n");
     }
 
     // ルートシグニチャの生成.
     {
-        OutputDebugStringA("ルートシグニチャ生成中...\n");
         auto flag = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
         flag |= D3D12_ROOT_SIGNATURE_FLAG_DENY_DOMAIN_SHADER_ROOT_ACCESS;
         flag |= D3D12_ROOT_SIGNATURE_FLAG_DENY_HULL_SHADER_ROOT_ACCESS;
@@ -759,9 +758,9 @@ bool App::OnInit()
         // スタティックサンプラーの設定.
         D3D12_STATIC_SAMPLER_DESC sampler = {};
         sampler.Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
-        sampler.AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
-        sampler.AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
-        sampler.AddressW = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+        sampler.AddressU = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
+        sampler.AddressV = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
+        sampler.AddressW = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
         sampler.MipLODBias = D3D12_DEFAULT_MIP_LOD_BIAS;
         sampler.MaxAnisotropy = 1;
         sampler.ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER;
@@ -786,14 +785,11 @@ bool App::OnInit()
         // シリアライズ
         auto hr = D3D12SerializeRootSignature(
             &desc,
-            D3D_ROOT_SIGNATURE_VERSION_1_0,
+            D3D_ROOT_SIGNATURE_VERSION_1,
             pBlob.GetAddressOf(),
             pErrorBlob.GetAddressOf());
         if (FAILED(hr))
         {
-            char buffer[256];
-            sprintf_s(buffer, "ルートシグニチャシリアライズ失敗: HRESULT = 0x%08X\n", hr);
-            OutputDebugStringA(buffer);
             return false;
         }
 
@@ -805,36 +801,12 @@ bool App::OnInit()
             IID_PPV_ARGS(m_pRootSignature.GetAddressOf()));
         if (FAILED(hr))
         {
-            char buffer[256];
-            sprintf_s(buffer, "ルートシグニチャ生成失敗: HRESULT = 0x%08X\n", hr);
-            OutputDebugStringA(buffer);
             return false;
         }
-        
-        OutputDebugStringA("ルートシグニチャ生成完了\n");
     }
 
     // パイプラインステートの生成.
     {
-        OutputDebugStringA("パイプラインステート生成中...\n");
-        // 入力レイアウトの設定.
-        D3D12_INPUT_ELEMENT_DESC elements[2];
-        elements[0].SemanticName = "POSITION";
-        elements[0].SemanticIndex = 0;
-        elements[0].Format = DXGI_FORMAT_R32G32B32_FLOAT;
-        elements[0].InputSlot = 0;
-        elements[0].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
-        elements[0].InputSlotClass = D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA;
-        elements[0].InstanceDataStepRate = 0;
-
-        elements[1].SemanticName = "TEXCOORD";
-        elements[1].SemanticIndex = 0;
-        elements[1].Format = DXGI_FORMAT_R32G32_FLOAT;
-        elements[1].InputSlot = 0;
-        elements[1].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
-        elements[1].InputSlotClass = D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA;
-        elements[1].InstanceDataStepRate = 0;
-
         // ラスタライザーステートの設定.
         D3D12_RASTERIZER_DESC descRS;
         descRS.FillMode = D3D12_FILL_MODE_SOLID;
@@ -867,6 +839,13 @@ bool App::OnInit()
             descBS.RenderTarget[i] = descRTBS;
         }
 
+        // 深度ステンシルステートの設定.
+        D3D12_DEPTH_STENCIL_DESC descDSS = {};
+        descDSS.DepthEnable = TRUE;
+        descDSS.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
+        descDSS.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
+        descDSS.StencilEnable = FALSE;
+
         ComPtr<ID3DBlob> pVSBlob;
         ComPtr<ID3DBlob> pPSBlob;
 
@@ -875,13 +854,11 @@ bool App::OnInit()
 
         if (!SearchFilePath(L"SimpleTexVS.cso", vsPath))
         {
-            OutputDebugStringA("頂点シェーダーファイル(SimpleTexVS.cso)が見つかりません\n");
             return false;
         }
 
         if (!SearchFilePath(L"SimpleTexPS.cso", psPath))
         {
-            OutputDebugStringA("ピクセルシェーダーファイル(SimpleTexPS.cso)が見つかりません\n");
             return false;
         }
 
@@ -889,9 +866,6 @@ bool App::OnInit()
         auto hr = D3DReadFileToBlob(vsPath.c_str(), pVSBlob.GetAddressOf());
         if (FAILED(hr))
         {
-            char buffer[256];
-            sprintf_s(buffer, "頂点シェーダー読み込み失敗: HRESULT = 0x%08X\n", hr);
-            OutputDebugStringA(buffer);
             return false;
         }
 
@@ -899,53 +873,40 @@ bool App::OnInit()
         hr = D3DReadFileToBlob(psPath.c_str(), pPSBlob.GetAddressOf());
         if (FAILED(hr))
         {
-            char buffer[256];
-            sprintf_s(buffer, "ピクセルシェーダー読み込み失敗: HRESULT = 0x%08X\n", hr);
-            OutputDebugStringA(buffer);
             return false;
         }
 
         // パイプラインステートの設定.
         D3D12_GRAPHICS_PIPELINE_STATE_DESC desc = {};
-        desc.InputLayout = { elements, _countof(elements) };
+        desc.InputLayout = MeshVertex::InputLayout;
         desc.pRootSignature = m_pRootSignature.Get();
         desc.VS = { pVSBlob->GetBufferPointer(), pVSBlob->GetBufferSize() };
         desc.PS = { pPSBlob->GetBufferPointer(), pPSBlob->GetBufferSize() };
         desc.RasterizerState = descRS;
         desc.BlendState = descBS;
-        desc.DepthStencilState.DepthEnable = FALSE;
-        desc.DepthStencilState.StencilEnable = FALSE;
+        desc.DepthStencilState = descDSS;
         desc.SampleMask = UINT_MAX;
         desc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
         desc.NumRenderTargets = 1;
         desc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
-        desc.DSVFormat = DXGI_FORMAT_UNKNOWN;
+        desc.DSVFormat = DXGI_FORMAT_D32_FLOAT;
         desc.SampleDesc.Count = 1;
         desc.SampleDesc.Quality = 0;
 
         // パイプラインステートを生成.
-        hr = m_pDevice->CreateGraphicsPipelineState(
-            &desc,
-            IID_PPV_ARGS(m_pPSO.GetAddressOf()));
+        hr = m_pDevice->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(m_pPSO.GetAddressOf()));
         if (FAILED(hr))
         {
-            char buffer[256];
-            sprintf_s(buffer, "パイプラインステート生成失敗: HRESULT = 0x%08X\n", hr);
-            OutputDebugStringA(buffer);
             return false;
         }
-        
-        OutputDebugStringA("パイプラインステート生成完了\n");
     }
 
     // テクスチャの生成.
     {
-        OutputDebugStringA("テクスチャ読み込み中...\n");
         // ファイルパスを検索する.
         std::wstring texturePath;
-        if (!SearchFilePath(L"res/SampleTexture.dds", texturePath))
+        if (!SearchFilePath(L"res/teapot/default.dds", texturePath))
         {
-            OutputDebugStringA("テクスチャファイル(res/SampleTexture.dds)が見つかりません\n");
             return false;
         }
 
@@ -953,17 +914,9 @@ bool App::OnInit()
         batch.Begin();
 
         // リソースを生成.
-        auto hr = DirectX::CreateDDSTextureFromFile(
-            m_pDevice.Get(),
-            batch,
-            texturePath.c_str(),
-            m_Texture.pResource.GetAddressOf(),
-            true);
+        auto hr = DirectX::CreateDDSTextureFromFile(m_pDevice.Get(), batch, texturePath.c_str(), m_Texture.pResource.GetAddressOf(), true);
         if (FAILED(hr))
         {
-            char buffer[256];
-            sprintf_s(buffer, "テクスチャ読み込み失敗: HRESULT = 0x%08X\n", hr);
-            OutputDebugStringA(buffer);
             return false;
         }
 
@@ -974,12 +927,11 @@ bool App::OnInit()
         future.wait();
 
         // インクリメントサイズを取得.
-        auto incrementSize = m_pDevice
-            ->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+        auto incrementSize = m_pDevice->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 
         // CPUディスクリプタハンドルとGPUディスクリプタハンドルをディスクリプタヒープから取得.
-        auto handleCPU = m_pHeapCBV_SRV_UAV->GetCPUDescriptorHandleForHeapStart();
-        auto handleGPU = m_pHeapCBV_SRV_UAV->GetGPUDescriptorHandleForHeapStart();
+        auto handleCPU = m_pHeapCBV->GetCPUDescriptorHandleForHeapStart();
+        auto handleGPU = m_pHeapCBV->GetGPUDescriptorHandleForHeapStart();
 
         // テクスチャにディスクリプタを割り当てる
         handleCPU.ptr += incrementSize * 2;
@@ -1002,15 +954,11 @@ bool App::OnInit()
         viewDesc.Texture2D.ResourceMinLODClamp = 0.0f;
 
         // シェーダリソースビューを生成.
-        m_pDevice->CreateShaderResourceView(
-            m_Texture.pResource.Get(), &viewDesc, handleCPU);
-            
-        OutputDebugStringA("テクスチャ読み込み完了\n");
+        m_pDevice->CreateShaderResourceView(m_Texture.pResource.Get(), &viewDesc, handleCPU);
     }
 
     // ビューポートとシザー矩形の設定.
     {
-        OutputDebugStringA("ビューポート設定中...\n");
         m_Viewport.TopLeftX = 0;
         m_Viewport.TopLeftY = 0;
         m_Viewport.Width = static_cast<float>(m_Width);
@@ -1022,11 +970,10 @@ bool App::OnInit()
         m_Scissor.right = m_Width;
         m_Scissor.top = 0;
         m_Scissor.bottom = m_Height;
-        
-        OutputDebugStringA("ビューポート設定完了\n");
     }
 
-    OutputDebugStringA("OnInit() 完了\n");
+    m_pCmdList->Close();
+
     return true;
 }
 
@@ -1045,10 +992,18 @@ void App::OnTerm()
         m_pCB[i].Reset();
     }
 
+    for (size_t i = 0; i < m_Meshes.size(); ++i)
+    {
+        m_Meshes[i].Vertices.clear();
+        m_Meshes[i].Indices.clear();
+    }
+    m_Meshes.clear();
+    m_Materials.clear();
+
     m_pIB.Reset();
     m_pVB.Reset();
     m_pPSO.Reset();
-    m_pHeapCBV_SRV_UAV.Reset();
+    m_pHeapCBV.Reset();
 
     m_VBV.BufferLocation = 0;
     m_VBV.SizeInBytes = 0;
@@ -1114,7 +1069,7 @@ void App::Render()
     m_pCmdList->ResourceBarrier(1, &barrier);
 
     // レンダーゲットの設定.
-    m_pCmdList->OMSetRenderTargets(1, &m_HandleRTV[m_FrameIndex], FALSE, nullptr);
+    m_pCmdList->OMSetRenderTargets(1, &m_HandleRTV[m_FrameIndex], FALSE, &m_HandleDSV);
 
     // クリアカラーの設定.
     float clearColor[] = { 0.25f, 0.25f, 0.25f, 1.0f };
@@ -1122,10 +1077,13 @@ void App::Render()
     // レンダーターゲットビューをクリア.
     m_pCmdList->ClearRenderTargetView(m_HandleRTV[m_FrameIndex], clearColor, 0, nullptr);
 
+    // 深度ステンシルビューをクリア.
+    m_pCmdList->ClearDepthStencilView(m_HandleDSV, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+
     // 描画処理.
     {
         m_pCmdList->SetGraphicsRootSignature(m_pRootSignature.Get());
-        m_pCmdList->SetDescriptorHeaps(1, m_pHeapCBV_SRV_UAV.GetAddressOf());
+        m_pCmdList->SetDescriptorHeaps(1, m_pHeapCBV.GetAddressOf());
         m_pCmdList->SetGraphicsRootConstantBufferView(0, m_CBV[m_FrameIndex].Desc.BufferLocation);
         m_pCmdList->SetGraphicsRootDescriptorTable(1, m_Texture.HandleGPU);
         m_pCmdList->SetPipelineState(m_pPSO.Get());
@@ -1136,7 +1094,8 @@ void App::Render()
         m_pCmdList->RSSetViewports(1, &m_Viewport);
         m_pCmdList->RSSetScissorRects(1, &m_Scissor);
 
-        m_pCmdList->DrawIndexedInstanced(6, 1, 0, 0, 0);
+        auto count = static_cast<uint32_t>(m_Meshes[0].Indices.size());
+        m_pCmdList->DrawIndexedInstanced(count, 1, 0, 0, 0);
     }
 
     // リソースバリアの設定.
