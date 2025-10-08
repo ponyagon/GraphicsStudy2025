@@ -202,6 +202,8 @@ void App::TermWnd()
 //-----------------------------------------------------------------------------
 bool App::InitD3D()
 {
+    OutputDebugStringA("InitD3D() 開始\n");
+    
 #if defined(DEBUG) || defined(_DEBUG)
     {
         ComPtr<ID3D12Debug> debug;
@@ -222,6 +224,9 @@ auto hr = D3D12CreateDevice(
     IID_PPV_ARGS(m_pDevice.GetAddressOf()));
 if (FAILED(hr))
 {
+    char buffer[256];
+    sprintf_s(buffer, "D3D12デバイス生成失敗: HRESULT = 0x%08X\n", hr);
+    OutputDebugStringA(buffer);
     return false;
 }
 
@@ -236,6 +241,9 @@ if (FAILED(hr))
     hr = m_pDevice->CreateCommandQueue(&desc, IID_PPV_ARGS(m_pQueue.GetAddressOf()));
     if (FAILED(hr))
     {
+        char buffer[256];
+        sprintf_s(buffer, "コマンドキュー生成失敗: HRESULT = 0x%08X\n", hr);
+        OutputDebugStringA(buffer);
         return false;
     }
 }
@@ -247,6 +255,9 @@ if (FAILED(hr))
     hr = CreateDXGIFactory1(IID_PPV_ARGS(pFactory.GetAddressOf()));
     if (FAILED(hr))
     {
+        char buffer[256];
+        sprintf_s(buffer, "DXGIファクトリー生成失敗: HRESULT = 0x%08X\n", hr);
+        OutputDebugStringA(buffer);
         return false;
     }
 
@@ -273,6 +284,9 @@ if (FAILED(hr))
     hr = pFactory->CreateSwapChain(m_pQueue.Get(), &desc, pSwapChain.GetAddressOf());
     if (FAILED(hr))
     {
+        char buffer[256];
+        sprintf_s(buffer, "スワップチェイン生成失敗: HRESULT = 0x%08X\n", hr);
+        OutputDebugStringA(buffer);
         return false;
     }
 
@@ -280,6 +294,9 @@ if (FAILED(hr))
     hr = pSwapChain.As(&m_pSwapChain);
     if (FAILED(hr))
     {
+        char buffer[256];
+        sprintf_s(buffer, "スワップチェイン3取得失敗: HRESULT = 0x%08X\n", hr);
+        OutputDebugStringA(buffer);
         return false;
     }
 
@@ -300,6 +317,9 @@ if (FAILED(hr))
             IID_PPV_ARGS(m_pCmdAllocator[i].GetAddressOf()));
         if (FAILED(hr))
         {
+            char buffer[256];
+            sprintf_s(buffer, "コマンドアロケータ生成失敗: フレーム %d, HRESULT = 0x%08X\n", i, hr);
+            OutputDebugStringA(buffer);
             return false;
         }
     }
@@ -332,6 +352,9 @@ if (FAILED(hr))
     hr = m_pDevice->CreateDescriptorHeap(&desc, IID_PPV_ARGS(m_pHeapRTV.GetAddressOf()));
     if (FAILED(hr))
     {
+        char buffer[256];
+        sprintf_s(buffer, "RTVディスクリプタヒープ生成失敗: HRESULT = 0x%08X\n", hr);
+        OutputDebugStringA(buffer);
         return false;
     }
 
@@ -344,6 +367,9 @@ if (FAILED(hr))
         hr = m_pSwapChain->GetBuffer(i, IID_PPV_ARGS(m_pColorBuffer[i].GetAddressOf()));
         if (FAILED(hr))
         {
+            char buffer[256];
+            sprintf_s(buffer, "バックバッファ取得失敗: フレーム %d, HRESULT = 0x%08X\n", i, hr);
+            OutputDebugStringA(buffer);
             return false;
         }
 
@@ -376,6 +402,9 @@ if (FAILED(hr))
         IID_PPV_ARGS(m_pFence.GetAddressOf()));
     if (FAILED(hr))
     {
+        char buffer[256];
+        sprintf_s(buffer, "フェンス生成失敗: HRESULT = 0x%08X\n", hr);
+        OutputDebugStringA(buffer);
         return false;
     }
 
@@ -392,6 +421,7 @@ if (FAILED(hr))
 // コマンドリストを閉じる.
 m_pCmdList->Close();
 
+OutputDebugStringA("InitD3D() 完了\n");
 return true;
 }
 
@@ -444,8 +474,11 @@ void App::TermD3D()
 //-----------------------------------------------------------------------------
 bool App::OnInit()
 {
+    OutputDebugStringA("OnInit() 開始\n");
+
     // 頂点バッファの生成.
     {
+        OutputDebugStringA("頂点バッファ生成中...\n");
         // 頂点データ.
         DirectX::VertexPositionTexture vertices[] = {
             DirectX::VertexPositionTexture(DirectX::XMFLOAT3(-1.0f,  1.0f, 0.0f), DirectX::XMFLOAT2(0.0f, 0.0f)),
@@ -486,6 +519,9 @@ bool App::OnInit()
             IID_PPV_ARGS(m_pVB.GetAddressOf()));
         if (FAILED(hr))
         {
+            char buffer[256];
+            sprintf_s(buffer, "頂点バッファ生成失敗: HRESULT = 0x%08X\n", hr);
+            OutputDebugStringA(buffer);
             return false;
         }
 
@@ -494,6 +530,9 @@ bool App::OnInit()
         hr = m_pVB->Map(0, nullptr, &ptr);
         if (FAILED(hr))
         {
+            char buffer[256];
+            sprintf_s(buffer, "頂点バッファマッピング失敗: HRESULT = 0x%08X\n", hr);
+            OutputDebugStringA(buffer);
             return false;
         }
 
@@ -507,10 +546,13 @@ bool App::OnInit()
         m_VBV.BufferLocation = m_pVB->GetGPUVirtualAddress();
         m_VBV.SizeInBytes = static_cast<UINT>(sizeof(vertices));
         m_VBV.StrideInBytes = static_cast<UINT>(sizeof(DirectX::VertexPositionTexture));
+        
+        OutputDebugStringA("頂点バッファ生成完了\n");
     }
 
     // インデックスバッファの生成.
     {
+        OutputDebugStringA("インデックスバッファ生成中...\n");
         uint32_t indices[] = { 0, 1, 2, 0, 2, 3 };
 
         // ヒーププロパティ.
@@ -545,6 +587,9 @@ bool App::OnInit()
             IID_PPV_ARGS(m_pIB.GetAddressOf()));
         if (FAILED(hr))
         {
+            char buffer[256];
+            sprintf_s(buffer, "インデックスバッファ生成失敗: HRESULT = 0x%08X\n", hr);
+            OutputDebugStringA(buffer);
             return false;
         }
 
@@ -553,6 +598,9 @@ bool App::OnInit()
         hr = m_pIB->Map(0, nullptr, &ptr);
         if (FAILED(hr))
         {
+            char buffer[256];
+            sprintf_s(buffer, "インデックスバッファマッピング失敗: HRESULT = 0x%08X\n", hr);
+            OutputDebugStringA(buffer);
             return false;
         }
 
@@ -566,10 +614,13 @@ bool App::OnInit()
         m_IBV.BufferLocation = m_pIB->GetGPUVirtualAddress();
         m_IBV.Format = DXGI_FORMAT_R32_UINT;
         m_IBV.SizeInBytes = sizeof(indices);
+        
+        OutputDebugStringA("インデックスバッファ生成完了\n");
     }
 
     // CBV／SRV／UAV用ディスクリプタヒープの生成.
     {
+        OutputDebugStringA("ディスクリプタヒープ生成中...\n");
         D3D12_DESCRIPTOR_HEAP_DESC desc = {};
         desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
         desc.NumDescriptors = 2 * FrameCount;
@@ -581,12 +632,18 @@ bool App::OnInit()
             IID_PPV_ARGS(m_pHeapCBV_SRV_UAV.GetAddressOf()));
         if (FAILED(hr))
         {
+            char buffer[256];
+            sprintf_s(buffer, "ディスクリプタヒープ生成失敗: HRESULT = 0x%08X\n", hr);
+            OutputDebugStringA(buffer);
             return false;
         }
+        
+        OutputDebugStringA("ディスクリプタヒープ生成完了\n");
     }
 
     // 定数バッファの生成.
     {
+        OutputDebugStringA("定数バッファ生成中...\n");
         // ヒーププロパティ.
         D3D12_HEAP_PROPERTIES prop = {};
         prop.Type = D3D12_HEAP_TYPE_UPLOAD;
@@ -624,6 +681,9 @@ bool App::OnInit()
                 IID_PPV_ARGS(m_pCB[i].GetAddressOf()));
             if (FAILED(hr))
             {
+                char buffer[256];
+                sprintf_s(buffer, "定数バッファ生成失敗: フレーム %d, HRESULT = 0x%08X\n", i, hr);
+                OutputDebugStringA(buffer);
                 return false;
             }
 
@@ -647,6 +707,9 @@ bool App::OnInit()
             hr = m_pCB[i]->Map(0, nullptr, reinterpret_cast<void**>(&m_CBV[i].pBuffer));
             if (FAILED(hr))
             {
+                char buffer[256];
+                sprintf_s(buffer, "定数バッファマッピング失敗: フレーム %d, HRESULT = 0x%08X\n", i, hr);
+                OutputDebugStringA(buffer);
                 return false;
             }
 
@@ -662,10 +725,13 @@ bool App::OnInit()
             m_CBV[i].pBuffer->View = DirectX::XMMatrixLookAtRH(eyePos, targetPos, upward);
             m_CBV[i].pBuffer->Proj = DirectX::XMMatrixPerspectiveFovRH(fovY, aspect, 1.0f, 1000.0f);
         }
+        
+        OutputDebugStringA("定数バッファ生成完了\n");
     }
 
     // ルートシグニチャの生成.
     {
+        OutputDebugStringA("ルートシグニチャ生成中...\n");
         auto flag = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
         flag |= D3D12_ROOT_SIGNATURE_FLAG_DENY_DOMAIN_SHADER_ROOT_ACCESS;
         flag |= D3D12_ROOT_SIGNATURE_FLAG_DENY_HULL_SHADER_ROOT_ACCESS;
@@ -725,6 +791,9 @@ bool App::OnInit()
             pErrorBlob.GetAddressOf());
         if (FAILED(hr))
         {
+            char buffer[256];
+            sprintf_s(buffer, "ルートシグニチャシリアライズ失敗: HRESULT = 0x%08X\n", hr);
+            OutputDebugStringA(buffer);
             return false;
         }
 
@@ -736,12 +805,18 @@ bool App::OnInit()
             IID_PPV_ARGS(m_pRootSignature.GetAddressOf()));
         if (FAILED(hr))
         {
+            char buffer[256];
+            sprintf_s(buffer, "ルートシグニチャ生成失敗: HRESULT = 0x%08X\n", hr);
+            OutputDebugStringA(buffer);
             return false;
         }
+        
+        OutputDebugStringA("ルートシグニチャ生成完了\n");
     }
 
     // パイプラインステートの生成.
     {
+        OutputDebugStringA("パイプラインステート生成中...\n");
         // 入力レイアウトの設定.
         D3D12_INPUT_ELEMENT_DESC elements[2];
         elements[0].SemanticName = "POSITION";
@@ -800,11 +875,13 @@ bool App::OnInit()
 
         if (!SearchFilePath(L"SimpleTexVS.cso", vsPath))
         {
+            OutputDebugStringA("頂点シェーダーファイル(SimpleTexVS.cso)が見つかりません\n");
             return false;
         }
 
         if (!SearchFilePath(L"SimpleTexPS.cso", psPath))
         {
+            OutputDebugStringA("ピクセルシェーダーファイル(SimpleTexPS.cso)が見つかりません\n");
             return false;
         }
 
@@ -812,6 +889,9 @@ bool App::OnInit()
         auto hr = D3DReadFileToBlob(vsPath.c_str(), pVSBlob.GetAddressOf());
         if (FAILED(hr))
         {
+            char buffer[256];
+            sprintf_s(buffer, "頂点シェーダー読み込み失敗: HRESULT = 0x%08X\n", hr);
+            OutputDebugStringA(buffer);
             return false;
         }
 
@@ -819,6 +899,9 @@ bool App::OnInit()
         hr = D3DReadFileToBlob(psPath.c_str(), pPSBlob.GetAddressOf());
         if (FAILED(hr))
         {
+            char buffer[256];
+            sprintf_s(buffer, "ピクセルシェーダー読み込み失敗: HRESULT = 0x%08X\n", hr);
+            OutputDebugStringA(buffer);
             return false;
         }
 
@@ -846,16 +929,23 @@ bool App::OnInit()
             IID_PPV_ARGS(m_pPSO.GetAddressOf()));
         if (FAILED(hr))
         {
+            char buffer[256];
+            sprintf_s(buffer, "パイプラインステート生成失敗: HRESULT = 0x%08X\n", hr);
+            OutputDebugStringA(buffer);
             return false;
         }
+        
+        OutputDebugStringA("パイプラインステート生成完了\n");
     }
 
     // テクスチャの生成.
     {
+        OutputDebugStringA("テクスチャ読み込み中...\n");
         // ファイルパスを検索する.
         std::wstring texturePath;
         if (!SearchFilePath(L"res/SampleTexture.dds", texturePath))
         {
+            OutputDebugStringA("テクスチャファイル(res/SampleTexture.dds)が見つかりません\n");
             return false;
         }
 
@@ -871,6 +961,9 @@ bool App::OnInit()
             true);
         if (FAILED(hr))
         {
+            char buffer[256];
+            sprintf_s(buffer, "テクスチャ読み込み失敗: HRESULT = 0x%08X\n", hr);
+            OutputDebugStringA(buffer);
             return false;
         }
 
@@ -911,10 +1004,13 @@ bool App::OnInit()
         // シェーダリソースビューを生成.
         m_pDevice->CreateShaderResourceView(
             m_Texture.pResource.Get(), &viewDesc, handleCPU);
+            
+        OutputDebugStringA("テクスチャ読み込み完了\n");
     }
 
     // ビューポートとシザー矩形の設定.
     {
+        OutputDebugStringA("ビューポート設定中...\n");
         m_Viewport.TopLeftX = 0;
         m_Viewport.TopLeftY = 0;
         m_Viewport.Width = static_cast<float>(m_Width);
@@ -926,8 +1022,11 @@ bool App::OnInit()
         m_Scissor.right = m_Width;
         m_Scissor.top = 0;
         m_Scissor.bottom = m_Height;
+        
+        OutputDebugStringA("ビューポート設定完了\n");
     }
 
+    OutputDebugStringA("OnInit() 完了\n");
     return true;
 }
 
