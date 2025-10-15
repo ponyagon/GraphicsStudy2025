@@ -1,4 +1,6 @@
-﻿  compilation object save succeeded; see C:\Users\redpi\GraphicsStudy2025\Framework\project\x64\Debug\SimplePS.cso
+﻿  compilation object save succeeded; see C:\Users\redpi\GraphicsStudy2025\Framework\project\x64\Debug\LambertPS.cso
+  compilation object save succeeded; see C:\Users\redpi\GraphicsStudy2025\Framework\project\x64\Debug\LambertVS.cso
+  compilation object save succeeded; see C:\Users\redpi\GraphicsStudy2025\Framework\project\x64\Debug\SimplePS.cso
   compilation object save succeeded; see C:\Users\redpi\GraphicsStudy2025\Framework\project\x64\Debug\SimpleTexPS.cso
   compilation object save succeeded; see C:\Users\redpi\GraphicsStudy2025\Framework\project\x64\Debug\SimpleTexVS.cso
   compilation object save succeeded; see C:\Users\redpi\GraphicsStudy2025\Framework\project\x64\Debug\SimpleVS.cso
@@ -16,6 +18,7 @@
   Material.cpp
   Mesh.cpp
   ResMesh.cpp
+  SampleApp.cpp
   Texture.cpp
   VertexBuffer.cpp
   コードを生成中...

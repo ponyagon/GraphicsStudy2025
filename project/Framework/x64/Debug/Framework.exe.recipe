@@ -7,6 +7,12 @@
   </ProjectOutputs>
   <ContentFiles>
     <ContentFile>
+      <FullPath>C:\Users\redpi\GraphicsStudy2025\Framework\project\x64\Debug\LambertPS.cso</FullPath>
+    </ContentFile>
+    <ContentFile>
+      <FullPath>C:\Users\redpi\GraphicsStudy2025\Framework\project\x64\Debug\LambertVS.cso</FullPath>
+    </ContentFile>
+    <ContentFile>
       <FullPath>C:\Users\redpi\GraphicsStudy2025\Framework\project\x64\Debug\SimplePS.cso</FullPath>
     </ContentFile>
     <ContentFile>
