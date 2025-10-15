@@ -127,14 +127,41 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="..\include\App.h" />
+    <ClInclude Include="..\include\ColorTarget.h" />
+    <ClInclude Include="..\include\CommandList.h" />
+    <ClInclude Include="..\include\ComPtr.h" />
+    <ClInclude Include="..\include\ConstantBuffer.h" />
+    <ClInclude Include="..\include\DepthTarget.h" />
+    <ClInclude Include="..\include\DescriptorPool.h" />
+    <ClInclude Include="..\include\Fence.h" />
     <ClInclude Include="..\include\FileUtil.h" />
+    <ClInclude Include="..\include\IndexBuffer.h" />
+    <ClInclude Include="..\include\InlineUtil.h" />
+    <ClInclude Include="..\include\Logger.h" />
+    <ClInclude Include="..\include\Material.h" />
     <ClInclude Include="..\include\Mesh.h" />
+    <ClInclude Include="..\include\Pool.h" />
+    <ClInclude Include="..\include\ResMesh.h" />
+    <ClInclude Include="..\include\Texture.h" />
+    <ClInclude Include="..\include\VertexBuffer.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\src\App.cpp" />
+    <ClCompile Include="..\src\ColorTarget.cpp" />
+    <ClCompile Include="..\src\CommandList.cpp" />
+    <ClCompile Include="..\src\ConstantBuffer.cpp" />
+    <ClCompile Include="..\src\DepthTarget.cpp" />
+    <ClCompile Include="..\src\DescriptorPool.cpp" />
+    <ClCompile Include="..\src\Fence.cpp" />
     <ClCompile Include="..\src\FileUtil.cpp" />
+    <ClCompile Include="..\src\IndexBuffer.cpp" />
+    <ClCompile Include="..\src\Logger.cpp" />
     <ClCompile Include="..\src\main.cpp" />
+    <ClCompile Include="..\src\Material.cpp" />
     <ClCompile Include="..\src\Mesh.cpp" />
+    <ClCompile Include="..\src\ResMesh.cpp" />
+    <ClCompile Include="..\src\Texture.cpp" />
+    <ClCompile Include="..\src\VertexBuffer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="..\res\SimplePS.hlsl">

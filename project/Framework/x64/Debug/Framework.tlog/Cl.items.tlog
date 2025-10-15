@@ -1,3 +1,16 @@
 C:\Users\redpi\GraphicsStudy2025\Framework\src\App.cpp;C:\Users\redpi\GraphicsStudy2025\Framework\project\Framework\x64\Debug\App.obj
+C:\Users\redpi\GraphicsStudy2025\Framework\src\ColorTarget.cpp;C:\Users\redpi\GraphicsStudy2025\Framework\project\Framework\x64\Debug\ColorTarget.obj
+C:\Users\redpi\GraphicsStudy2025\Framework\src\CommandList.cpp;C:\Users\redpi\GraphicsStudy2025\Framework\project\Framework\x64\Debug\CommandList.obj
+C:\Users\redpi\GraphicsStudy2025\Framework\src\ConstantBuffer.cpp;C:\Users\redpi\GraphicsStudy2025\Framework\project\Framework\x64\Debug\ConstantBuffer.obj
+C:\Users\redpi\GraphicsStudy2025\Framework\src\DepthTarget.cpp;C:\Users\redpi\GraphicsStudy2025\Framework\project\Framework\x64\Debug\DepthTarget.obj
+C:\Users\redpi\GraphicsStudy2025\Framework\src\DescriptorPool.cpp;C:\Users\redpi\GraphicsStudy2025\Framework\project\Framework\x64\Debug\DescriptorPool.obj
+C:\Users\redpi\GraphicsStudy2025\Framework\src\Fence.cpp;C:\Users\redpi\GraphicsStudy2025\Framework\project\Framework\x64\Debug\Fence.obj
 C:\Users\redpi\GraphicsStudy2025\Framework\src\FileUtil.cpp;C:\Users\redpi\GraphicsStudy2025\Framework\project\Framework\x64\Debug\FileUtil.obj
+C:\Users\redpi\GraphicsStudy2025\Framework\src\IndexBuffer.cpp;C:\Users\redpi\GraphicsStudy2025\Framework\project\Framework\x64\Debug\IndexBuffer.obj
+C:\Users\redpi\GraphicsStudy2025\Framework\src\Logger.cpp;C:\Users\redpi\GraphicsStudy2025\Framework\project\Framework\x64\Debug\Logger.obj
 C:\Users\redpi\GraphicsStudy2025\Framework\src\main.cpp;C:\Users\redpi\GraphicsStudy2025\Framework\project\Framework\x64\Debug\main.obj
+C:\Users\redpi\GraphicsStudy2025\Framework\src\Material.cpp;C:\Users\redpi\GraphicsStudy2025\Framework\project\Framework\x64\Debug\Material.obj
+C:\Users\redpi\GraphicsStudy2025\Framework\src\Mesh.cpp;C:\Users\redpi\GraphicsStudy2025\Framework\project\Framework\x64\Debug\Mesh.obj
+C:\Users\redpi\GraphicsStudy2025\Framework\src\ResMesh.cpp;C:\Users\redpi\GraphicsStudy2025\Framework\project\Framework\x64\Debug\ResMesh.obj
+C:\Users\redpi\GraphicsStudy2025\Framework\src\Texture.cpp;C:\Users\redpi\GraphicsStudy2025\Framework\project\Framework\x64\Debug\Texture.obj
+C:\Users\redpi\GraphicsStudy2025\Framework\src\VertexBuffer.cpp;C:\Users\redpi\GraphicsStudy2025\Framework\project\Framework\x64\Debug\VertexBuffer.obj
