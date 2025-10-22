@@ -4,6 +4,9 @@
 # ビルド成果物を無視
 [Bb]in/
 [Oo]bj/
+x64/
+Debug/
+Release/
 
 # ユーザー固有の設定ファイルを無視
 *.user
@@ -11,4 +14,18 @@
 *.userosscache
 *.sln.docstates
 
+# ビルド成果物・中間ファイル
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.idb
+*.log
+*.tlog
+*.recipe
+*.cso
 
+# 一時ファイル
+*~
+*.tmp
+*.temp

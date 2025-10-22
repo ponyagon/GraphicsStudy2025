@@ -38,6 +38,7 @@ namespace {
     {
         Vector4  LightPosition;     //!< ライト位置です.
         Color    LightColor;        //!< ライトカラーです.
+        Vector4  CameraPosition;    //!< カメラ位置です.
     };
 
     ///////////////////////////////////////////////////////////////////////////////
@@ -47,6 +48,8 @@ namespace {
     {
         Vector3    Diffuse;        //!< 拡散反射率です.
         float      Alpha;          //!< 透過度です.
+        Vector3    Specular;       //!< 鏡面反射率です.
+        float      Shininess;      //!< 鏡面反射強度です.
     };
 
 } // namespace
@@ -154,6 +157,8 @@ bool SampleApp::OnInit()
             auto ptr = m_Material.GetBufferPtr<MaterialBuffer>(i);
             ptr->Diffuse = resMaterial[i].Diffuse;
             ptr->Alpha = resMaterial[i].Alpha;
+            ptr->Specular = resMaterial[i].Specular;
+            ptr->Shininess = resMaterial[i].Shininess;
 
             std::wstring path = dir + resMaterial[i].DiffuseMap;
             m_Material.SetTexture(i, TU_DIFFUSE, path, batch);
@@ -184,6 +189,7 @@ bool SampleApp::OnInit()
         auto ptr = pCB->GetPtr<LightBuffer>();
         ptr->LightPosition = Vector4(0.0f, 50.0f, 100.0f, 0.0);
         ptr->LightColor = Color(1.0f, 1.0f, 1.0f, 0.0f);
+        ptr->CameraPosition = Vector4(0.0f, 1.0f, 2.0f, 0.0f);
 
         m_pLight = pCB;
     }
@@ -269,14 +275,14 @@ bool SampleApp::OnInit()
         std::wstring psPath;
 
         // 頂点シェーダを検索.
-        if (!SearchFilePath(L"LambertVS.cso", vsPath))
+        if (!SearchFilePath(L"PhongVS.cso", vsPath))
         {
             ELOG("Error : Vertex Shader Not Found.");
             return false;
         }
 
         // ピクセルシェーダを検索.
-        if (!SearchFilePath(L"LambertPS.cso", psPath))
+        if (!SearchFilePath(L"PhongPS.cso", psPath))
         {
             ELOG("Error : Pixel Shader Node Found.");
             return false;
